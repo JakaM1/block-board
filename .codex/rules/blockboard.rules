@@ -1,0 +1,31 @@
+# Prefix rules cover direct invocations handled by Codex.
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr", "-r", "-R", "--recursive"]],
+    decision = "forbidden",
+    justification = "Za odstranitev uporabi posamezne izrecno navedene datoteke.",
+    match = ["rm -rf backend", "rm -r frontend"],
+    not_match = ["rm temporary.txt"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["-f", "--force", "--force-with-lease", "--mirror"]],
+    decision = "forbidden",
+    justification = "Objavi spremembe z navadnim pushom delovne veje.",
+    match = ["git push --force origin main", "git push --force-with-lease origin main"],
+    not_match = ["git push origin feature/example"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["origin", "upstream"], ["-f", "--force", "--force-with-lease", "--mirror", "+main"]],
+    decision = "forbidden",
+    justification = "Objavi spremembe z navadnim pushom delovne veje.",
+    match = ["git push origin --force main", "git push origin +main"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Za popravek priprave sprememb uporabi git restore --staged z izbrano potjo.",
+    match = ["git reset --hard HEAD"],
+    not_match = ["git reset --soft HEAD~1"],
+)

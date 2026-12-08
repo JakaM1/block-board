@@ -19,6 +19,7 @@
 | US-13 | Pregled stavbe | F8 | Lastnik stavbe |
 | US-14 | Objava obvestila | F9 | Lastnik stavbe |
 | US-15 | Pregled obveščenosti stanovanj | F9 | Lastnik stavbe |
+| US-16 | Prikaz neprebranih obvestil | F9 | Najemnik |
 
 ## F1 – Najem z življenjskim ciklom
 
@@ -258,3 +259,7 @@ Prijava okvare prehaja skozi stanja prijavljeno, potrjeno, zavrnjeno, dodeljeno,
 2. Pri vsakem obvestilu lastnik vidi razmerje obveščenih stanovanj, na primer »7 od 12 stanovanj«. Stanovanje šteje kot obveščeno, ko branje potrdi vsaj en njegov najemnik.
 3. Klik na razmerje prikaže seznam stanovanj, ki branja še niso potrdila, z imeni in telefonskimi številkami najemnikov.
 4. Pri obvestilu za nadstropje se upoštevajo samo stanovanja v tem nadstropju, prazna stanovanja pa se ne štejejo med prejemnike.
+
+### US-16 – Prikaz neprebranih obvestil
+
+Kot najemnik želim prikazati samo neprebrana obvestila, da hitro najdem tista, za katera moram še potrditi branje. Sprejemni kriteriji so v [specifikaciji](specs/001-neprebrana-obvestila/spec.md).
