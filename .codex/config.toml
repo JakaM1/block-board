@@ -1,0 +1,33 @@
+approval_policy = "on-request"
+default_permissions = "blockboard"
+
+[permissions.blockboard]
+extends = ":workspace"
+description = "Lokalni razvoj BlockBoard brez dostopa do projektnih skrivnosti."
+
+[permissions.blockboard.filesystem]
+glob_scan_max_depth = 8
+
+[permissions.blockboard.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+"**/*.env" = "deny"
+".env.example" = "read"
+"backend/.env.example" = "read"
+"frontend/.env.example" = "read"
+"**/*.pem" = "deny"
+"**/*.key" = "deny"
+"**/*.ppk" = "deny"
+"**/auth.json" = "deny"
+"**/id_ed25519" = "deny"
+"**/id_rsa" = "deny"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["--yes", "@playwright/mcp@0.0.86", "--headless", "--isolated", "--allowed-origins", "http://localhost:5173;http://127.0.0.1:5173"]
+enabled_tools = [
+  "browser_navigate", "browser_snapshot", "browser_click", "browser_type",
+  "browser_fill_form", "browser_press_key", "browser_select_option",
+  "browser_wait_for", "browser_resize", "browser_close",
+]
+startup_timeout_sec = 60

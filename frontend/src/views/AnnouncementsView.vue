@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import { useRoute } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
 import StatusChip from '@/components/StatusChip.vue'
@@ -20,6 +20,11 @@ const isLandlord = computed(() => auth.role === 'landlord')
 const announcements = ref<Announcement[]>([])
 const loading = ref(true)
 const openId = ref<number | null>(route.params.id ? Number(route.params.id) : null)
+const unreadOnly = ref(false)
+const unreadFilter = useTemplateRef<HTMLInputElement>('unreadFilter')
+const filterUnread = computed(() => auth.role === 'tenant' && unreadOnly.value)
+const unreadAnnouncements = computed(() => announcements.value.filter((a) => !a.read_at))
+const visibleAnnouncements = computed(() => filterUnread.value ? unreadAnnouncements.value : announcements.value)
 
 const floors = ref<number[]>([])
 const form = reactive({ title: '', body: '', target: 'building' as 'building' | number })
@@ -63,12 +68,21 @@ async function publish() {
 const floorLabel = (floor: number) => (floor === 0 ? 'Pritličje' : `${floor}. nadstropje`)
 
 // Potrditev branja (US-15)
-async function confirmRead(a: Announcement) {
+async function confirmRead(a: Announcement, event: MouseEvent) {
+  const button = event.currentTarget
+  const hadFocus = document.activeElement === button
   busy.value = true
   try {
     const updated = await announcementsApi.confirmRead(a.id)
+    const activeElement = document.activeElement
+    const restoreFocus = filterUnread.value && updated.read_at && hadFocus
+      && (activeElement === button || activeElement === document.body)
     announcements.value = announcements.value.map((x) => (x.id === a.id ? { ...x, read_at: updated.read_at } : x))
-    badges.set('/obvestila', announcements.value.filter((x) => !x.read_at).length)
+    badges.set('/obvestila', unreadAnnouncements.value.length)
+    if (restoreFocus) {
+      await nextTick()
+      unreadFilter.value?.focus()
+    }
   } finally {
     busy.value = false
   }
@@ -89,11 +103,18 @@ async function showUninformed(a: Announcement) {
 
   <div class="grid gap-6" :class="isLandlord ? 'xl:grid-cols-[minmax(0,1fr)_420px]' : ''">
     <section class="space-y-4">
+      <label v-if="auth.role === 'tenant' && !loading" class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium">
+        <input ref="unreadFilter" v-model="unreadOnly" type="checkbox" class="size-4 accent-primary" />
+        Samo neprebrana obvestila
+      </label>
+
       <p v-if="loading" class="text-muted">Nalagam …</p>
-      <div v-else-if="announcements.length === 0" class="card p-10 text-muted">Ni objavljenih obvestil.</div>
+      <p v-else-if="visibleAnnouncements.length === 0" class="card p-10 text-muted" role="status">
+        {{ filterUnread ? 'Ni neprebranih obvestil.' : 'Ni objavljenih obvestil.' }}
+      </p>
 
       <article
-        v-for="a in announcements"
+        v-for="a in visibleAnnouncements"
         :key="a.id"
         class="card p-6"
         :class="openId === a.id ? 'border-ink/40' : ''"
@@ -121,7 +142,7 @@ async function showUninformed(a: Announcement) {
         <!-- Najemnik: potrditev branja (US-15, #136) -->
         <div v-if="!isLandlord" class="mt-4 flex items-center justify-between gap-4 border-t border-line pt-4">
           <p v-if="a.read_at" class="text-sm text-muted">Branje ste potrdili {{ formatDateTime(a.read_at) }}.</p>
-          <button v-else class="btn btn-primary" :disabled="busy" @click="confirmRead(a)">Potrjujem, da sem prebral</button>
+          <button v-else class="btn btn-primary" :disabled="busy" @click="confirmRead(a, $event)">Potrjujem, da sem prebral</button>
         </div>
 
         <!-- Lastnik: obveščenost stanovanj (US-15, #137) -->

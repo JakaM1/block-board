@@ -49,6 +49,7 @@ docker-compose.override.yml
 *.tmp
 *.swp
 coverage/
+.playwright-mcp/
 
 # Urejevalniki in IDE
 .idea/

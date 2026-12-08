@@ -60,7 +60,7 @@ Nove pomembne odločitve se dodajo kot nov ADR z naslednjo številko. Če se spr
 Za zagon potrebujete samo [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ali Docker Engine z Docker Compose). PHP, Composer, Node in PostgreSQL se zaženejo v vsebnikih.
 
 ```bash
-git clone https://github.com/klemencic/block-board.git
+git clone https://github.com/JakaM1/block-board.git
 cd block-board
 
 cp backend/.env.example backend/.env
@@ -120,6 +120,20 @@ Testi backenda uporabljajo ločeno bazo `blockboard_test`, ki se ustvari ob prve
 ## Razvojni proces
 
 Veja `main` je zaščitena. Spremembe se razvijajo na ločenih vejah in se v `main` združijo prek pull requesta. Prisilno prepisovanje zgodovine in brisanje veje `main` nista dovoljena.
+
+## Agentno programiranje
+
+Projekt uporablja OpenAI Codex. V namizni aplikaciji Codex odpri koren repozitorija ali v njem zaženi `codex`. Za uporabo projektnih nastavitev v CLI potrdi zaupanje projektu. Z `/hooks` preglej in odobri projektni hook, ki po urejanju z `apply_patch` preveri spremenjene datoteke v zagnanih vsebnikih.
+
+| Datoteka ali mapa | Namen |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Zagon, razvojne konvencije, lint, testi in omejitve dostopa. |
+| [.agents/skills/](.agents/skills/) | Postopka za spremembo Vue toka in Laravel API-ja. |
+| [.codex/config.toml](.codex/config.toml) | Profil dovoljenj in Playwright MCP. |
+| [.codex/hooks.json](.codex/hooks.json) in [.codex/rules/](.codex/rules/) | Preverjanje datotek po urejanju in pravila za nevarne ukaze. |
+| [docs/specs/001-neprebrana-obvestila/](docs/specs/001-neprebrana-obvestila/) | Specifikacija, tehnični načrt in naloge za US-16. |
+
+Za Playwright MCP potrebuješ Node z `npx` in nameščen Chrome. Strežnik uporablja začasen profil brskalnika in lokalni naslov `http://localhost:5173`. Zaženi lokalni projekt in v Codexu z `/mcp` preveri seznam orodij. Nato odpri lokalni naslov z orodjem `browser_navigate` in zahtevaj posnetek strukture strani z `browser_snapshot`. Strežnik ne potrebuje žetona. Za prijavo v lokalno aplikacijo uporabi demo račun iz tega README.
 
 ## CI/CD
 
