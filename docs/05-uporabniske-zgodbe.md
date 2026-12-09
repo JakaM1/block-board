@@ -20,6 +20,7 @@
 | US-14 | Objava obvestila | F9 | Lastnik stavbe |
 | US-15 | Pregled obveščenosti stanovanj | F9 | Lastnik stavbe |
 | US-16 | Prikaz neprebranih obvestil | F9 | Najemnik |
+| US-17 | Iskanje obvestil | F9 | Najemnik, lastnik |
 
 ## F1 – Najem z življenjskim ciklom
 
@@ -263,3 +264,7 @@ Prijava okvare prehaja skozi stanja prijavljeno, potrjeno, zavrnjeno, dodeljeno,
 ### US-16 – Prikaz neprebranih obvestil
 
 Kot najemnik želim prikazati samo neprebrana obvestila, da hitro najdem tista, za katera moram še potrditi branje. Sprejemni kriteriji so v [specifikaciji](specs/001-neprebrana-obvestila/spec.md).
+
+### US-17 – Iskanje obvestil
+
+Kot najemnik ali lastnik želim iskati po naslovu in vsebini obvestil, da hitro najdem starejšo objavo. Sprejemni kriteriji so v [specifikaciji](specs/002-iskanje-obvestil/spec.md).

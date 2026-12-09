@@ -24,7 +24,20 @@ const unreadOnly = ref(false)
 const unreadFilter = useTemplateRef<HTMLInputElement>('unreadFilter')
 const filterUnread = computed(() => auth.role === 'tenant' && unreadOnly.value)
 const unreadAnnouncements = computed(() => announcements.value.filter((a) => !a.read_at))
-const visibleAnnouncements = computed(() => filterUnread.value ? unreadAnnouncements.value : announcements.value)
+const search = ref('')
+const searchTerm = computed(() => search.value.trim().toLocaleLowerCase('sl'))
+const visibleAnnouncements = computed(() => {
+  const candidates = filterUnread.value ? unreadAnnouncements.value : announcements.value
+  if (!searchTerm.value) return candidates
+
+  return candidates.filter((a) => [a.title, a.body].some((text) =>
+    text.toLocaleLowerCase('sl').includes(searchTerm.value),
+  ))
+})
+const emptyMessage = computed(() => {
+  if (searchTerm.value) return 'Ni obvestil, ki ustrezajo iskanju.'
+  return filterUnread.value ? 'Ni neprebranih obvestil.' : 'Ni objavljenih obvestil.'
+})
 
 const floors = ref<number[]>([])
 const form = reactive({ title: '', body: '', target: 'building' as 'building' | number })
@@ -103,6 +116,11 @@ async function showUninformed(a: Announcement) {
 
   <div class="grid gap-6" :class="isLandlord ? 'xl:grid-cols-[minmax(0,1fr)_420px]' : ''">
     <section class="space-y-4">
+      <div v-if="!loading">
+        <label for="announcement-search" class="field-label">Išči po naslovu ali vsebini</label>
+        <input id="announcement-search" v-model="search" type="search" class="field-input" />
+      </div>
+
       <label v-if="auth.role === 'tenant' && !loading" class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium">
         <input ref="unreadFilter" v-model="unreadOnly" type="checkbox" class="size-4 accent-primary" />
         Samo neprebrana obvestila
@@ -110,7 +128,7 @@ async function showUninformed(a: Announcement) {
 
       <p v-if="loading" class="text-muted">Nalagam …</p>
       <p v-else-if="visibleAnnouncements.length === 0" class="card p-10 text-muted" role="status">
-        {{ filterUnread ? 'Ni neprebranih obvestil.' : 'Ni objavljenih obvestil.' }}
+        {{ emptyMessage }}
       </p>
 
       <article
