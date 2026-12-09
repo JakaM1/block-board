@@ -2,8 +2,9 @@ import { setDefaultResultOrder } from 'node:dns'
 import { CookieJar } from 'tough-cookie'
 
 export function createApi(env) {
-  const { BLOCKBOARD_MCP_EMAIL: email, BLOCKBOARD_MCP_PASSWORD: password } = env
-  if (!email?.trim() || !password) throw new Error('Nastavi BLOCKBOARD_MCP_EMAIL in BLOCKBOARD_MCP_PASSWORD.')
+  const email = env.BLOCKBOARD_MCP_EMAIL?.trim().toLowerCase()
+  const password = env.BLOCKBOARD_MCP_PASSWORD
+  if (!email || !password) throw new Error('Nastavi BLOCKBOARD_MCP_EMAIL in BLOCKBOARD_MCP_PASSWORD.')
 
   const base = new URL(env.BLOCKBOARD_API_URL || 'http://localhost:8000')
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname)
