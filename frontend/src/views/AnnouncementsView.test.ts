@@ -22,6 +22,7 @@ const read: Announcement = {
   ...unread,
   id: 1,
   title: 'Dela v pritličju',
+  body: 'Vhod je začasno zaprt.',
   published_at: '2026-07-01T09:00:00Z',
   read_at: '2026-07-01T10:00:00Z',
 }
@@ -132,5 +133,35 @@ describe('Neprebrana obvestila', () => {
     const { wrapper, filter } = await mountAnnouncements('tenant', '/obvestila/1')
     expect(filter().element.checked).toBe(false)
     expect(wrapper.get('article:last-of-type').text()).toContain('Objavil Lastnik')
+  })
+})
+
+describe('Iskanje obvestil', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.spyOn(announcementsApi, 'list').mockResolvedValue([unread, read])
+  })
+
+  it('najemniku združi iskanje s filtrom neprebranih', async () => {
+    const { wrapper, filter, titles } = await mountAnnouncements()
+    const search = wrapper.get('input[type="search"]')
+    await search.setValue('  PRITLIČJU  ')
+    expect(titles()).toEqual([read.title])
+
+    await filter().setValue(true)
+    expect(wrapper.get('[role="status"]').text()).toBe('Ni obvestil, ki ustrezajo iskanju.')
+
+    await search.setValue(' ')
+    expect(titles()).toEqual([unread.title])
+    await filter().setValue(false)
+    expect(titles()).toEqual([unread.title, read.title])
+    expect(announcementsApi.list).toHaveBeenCalledTimes(1)
+  })
+
+  it('lastniku najde obvestilo po vsebini', async () => {
+    vi.spyOn(leasesApi, 'apartments').mockResolvedValue([])
+    const { wrapper, titles } = await mountAnnouncements('landlord')
+    await wrapper.get('input[type="search"]').setValue('ZAČASNO')
+    expect(titles()).toEqual([read.title])
   })
 })
