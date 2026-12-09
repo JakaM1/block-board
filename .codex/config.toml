@@ -31,3 +31,10 @@ enabled_tools = [
   "browser_wait_for", "browser_resize", "browser_close",
 ]
 startup_timeout_sec = 60
+
+[mcp_servers.blockboard]
+command = "node"
+args = ["mcp-server/server.mjs"]
+env_vars = ["BLOCKBOARD_API_URL", "BLOCKBOARD_APP_ORIGIN", "BLOCKBOARD_MCP_EMAIL", "BLOCKBOARD_MCP_PASSWORD"]
+startup_timeout_sec = 15
+tool_timeout_sec = 120

@@ -1,0 +1,13 @@
+{
+  "name": "blockboard-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs", "check": "node --check server.mjs && node --check api.mjs" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "tough-cookie": "^6.0.0",
+    "zod": "^4.6.7"
+  }
+}

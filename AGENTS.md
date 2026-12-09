@@ -50,4 +50,5 @@ docker compose exec -T web npm run build
 - Ne odpiraj lokalnih datotek `.env`, zasebnih ključev, `auth.json` ali drugih poverilnic. Uporabi javno predlogo. Profil v `.codex/config.toml` omeji branje in pisanje občutljivih poti pri ukazih v peskovniku.
 - Projektna pravila blokirajo običajne oblike `rm -rf`, prisilnega `git push` in `git reset --hard`. Pravila ukazov in hooki veljajo v zaupanja vrednem projektu. Za nevarne ukaze ne uporabi ovojnic ali izvajanja mimo peskovnika.
 - Playwright MCP je nastavljen za lokalni demo. Seznam dovoljenih orodij zajema običajne interakcije z brskalnikom. Z njim ne odpiraj produkcijskih sej ali lokalnih skrivnosti.
+- Za BlockBoard MCP uporabi namenski račun najemnika in navodila v [mcp-server/README.md](mcp-server/README.md). Po spremembi integracije preveri branje in zapis prek lokalnega API-ja. V opis PR zapiši orodja, ki si jih poklical, in njihov izid brez poverilnic.
 - Hook po popravku `apply_patch` preveri spremenjene datoteke ESLint/Pint. Celotna preverjanja zgoraj ostanejo obvezna.
